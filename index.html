@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalyst V7 - Premium Enterprise Studio</title>
+  
+  <!-- Google Fonts: Outfit (UI) and Fira Code (Monospace/Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Identity Services SDK for Studio Sign-In -->
+  <script src="https://accounts.google.com/gsi/client" async defer onload="if(window.onGsiLoaded) window.onGsiLoaded()"></script>
+</head>
+<body>
+
+  <!-- App Container -->
+  <div class="app-container" data-active-tab="chat">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="/" style="text-decoration:none;"><span class="logo-text">CATALYST V7</span></a>
+        <span class="logo-divider">/</span>
+        <span class="logo-subtext">ENTERPRISE STUDIO</span>
+      </div>
+      <div class="header-right">
+        <span id="live-clock" class="clock-display">Loading clock...</span>
+        
+        <div class="cloud-status">
+          <span class="status-dot"></span>
+          <span id="cloud-status-text" class="status-text">CLOUD ACTIVE</span>
+        </div>
+
+        <!-- Authenticated User Pill & Menu (Shown when logged in) -->
+        <div id="studioUserContainer" class="studio-user-container" style="display: none; position: relative;">
+          <button id="studioUserPillBtn" class="studio-user-pill" onclick="toggleStudioDropdown(event)" aria-haspopup="true" aria-expanded="false" aria-label="User profile menu">
+            <div class="studio-avatar-wrap">
+              <img id="studioUserAvatar" src="" alt="User avatar" class="studio-user-avatar-img" style="display:none;">
+              <div id="studioUserInitials" class="studio-user-initials" style="display:none;"></div>
+            </div>
+            <span id="studioUserName" class="studio-user-name">Analyst</span>
+            <span class="studio-badge-pro">PRO ANALYST</span>
+            <i class="fa-solid fa-chevron-down studio-chevron"></i>
+          </button>
+
+          <!-- Studio Dropdown Menu -->
+          <div id="studioUserDropdown" class="studio-user-dropdown" role="menu">
+            <div class="studio-dropdown-header">
+              <img id="studioDropAvatar" src="" alt="User" class="studio-drop-avatar" style="display:none;">
+              <div id="studioDropInitials" class="studio-drop-initials" style="display:none;"></div>
+              <div class="studio-drop-info">
+                <div id="studioDropName" class="studio-drop-name">User Name</div>
+                <div id="studioDropEmail" class="studio-drop-email">user@domain.com</div>
+                <div class="studio-drop-tier"><i class="fa-solid fa-shield-check"></i> Enterprise Pro Tier</div>
+              </div>
+            </div>
+            
+            <div class="studio-dropdown-stats">
+              <div class="studio-stat-box">
+                <span id="statUploadsCount" class="studio-stat-num">0</span>
+                <span class="studio-stat-label">Datasets</span>
+              </div>
+              <div class="studio-stat-box">
+                <span id="statReportsCount" class="studio-stat-num">0</span>
+                <span class="studio-stat-label">Reports</span>
+              </div>
+              <div class="studio-stat-box">
+                <span id="statDurationCount" class="studio-stat-num">0m</span>
+                <span class="studio-stat-label">Active Time</span>
+              </div>
+            </div>
+
+            <div class="studio-dropdown-divider"></div>
+            
+            <a href="/" class="studio-dropdown-item">
+              <i class="fa-solid fa-house"></i> Home Overview
+            </a>
+            
+            <div class="studio-dropdown-divider"></div>
+            
+            <button id="studioSignOutBtn" class="studio-dropdown-item studio-logout-btn" onclick="handleStudioSignOut()">
+              <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Guest Mode Indicator & Sign In (Shown when logged out) -->
+        <div id="studioGuestContainer" class="studio-guest-container" style="display: flex; align-items: center; gap: 8px;">
+          <div class="guest-indicator" title="Running in local evaluation mode">
+            <i class="fa-solid fa-user-astronaut"></i> GUEST MODE
+          </div>
+          <button id="studioSignInBtn" class="btn-studio-signin" onclick="handleStudioSignIn()" aria-label="Sign in with Google">
+            <svg width="14" height="14" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Sign In
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Top Orange Accent Line -->
+    <div class="accent-line"></div>
+
+    <!-- Sub-header Navigation / Viewport Tabs -->
+    <div class="sub-header">
+      <div class="tabs-container">
+        <button id="tab-control" class="tab-btn mobile-only-tab">
+          <i class="fa-solid fa-sliders"></i> <span class="tab-text">DATASET</span>
+        </button>
+        <button id="tab-chat" class="tab-btn active">
+          <i class="fa-solid fa-robot"></i> <span class="tab-text">ASSISTANT</span>
+        </button>
+        <button id="tab-report" class="tab-btn disabled" disabled>
+          <i class="fa-solid fa-chart-line"></i> <span class="tab-text">REPORT</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace Grid Layout -->
+    <main class="main-grid">
+      
+      <!-- Left Sidebar Column -->
+      <aside class="sidebar">
+        
+        <!-- Dataset Ingestion Card -->
+        <section class="panel-card">
+          <h2 class="panel-title">
+            <i class="fa-solid fa-folder-open"></i> DATASET INGESTION
+          </h2>
+          <div class="panel-body">
+            <div id="drop-zone" class="drop-zone">
+              <i class="fa-solid fa-arrow-up-from-bracket upload-icon"></i>
+              <p class="drop-text-primary">Drag & Drop Dataset here</p>
+              <p class="drop-text-secondary">SUPPORTS CSV, XLSX, XLS</p>
+              <button id="browse-btn" class="btn-primary browse-btn">BROWSE FILES</button>
+              <input type="file" id="file-input" accept=".csv,.xlsx,.xls" multiple hidden>
+            </div>
+            
+            <!-- File Info Panel (Hidden initially) -->
+            <div id="file-info-box" class="file-info-box hidden">
+              <div class="file-info-header-summary">
+                <span class="info-label">Active Files (<span id="active-files-count">0</span>)</span>
+                <button id="clear-files-btn" class="btn-clear-files" title="Clear all files">
+                  <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+              </div>
+              <div id="active-files-list" class="active-files-list">
+                <!-- Uploaded file items appended here -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Controls & Execution Card -->
+        <section class="panel-card">
+          <h2 class="panel-title">
+            <i class="fa-solid fa-bolt"></i> CONTROLS & EXECUTION
+          </h2>
+          <div class="panel-body">
+            <button id="generate-report-btn" class="btn-action disabled" disabled>
+              <i class="fa-solid fa-bolt"></i> GENERATE BUSINESS REPORT
+            </button>
+            
+            <!-- Progress Bar -->
+            <div id="progress-container" class="progress-container hidden">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill"></div>
+              </div>
+              <span id="progress-label" class="progress-label">Processing data...</span>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- Right Main Content Panel -->
+      <section class="main-content">
+        
+        <!-- Viewport Header -->
+        <div class="viewport-header">
+          <span class="viewport-sub">ANALYSIS VIEWPORT</span>
+          <h1 id="viewport-title" class="viewport-title">Catalyst AI Assistant</h1>
+        </div>
+
+        <!-- Chat Viewport (Active by Default) -->
+        <div id="chat-viewport" class="viewport-container chat-container">
+          <div id="chat-messages" class="chat-messages">
+            <!-- Default Welcome Message -->
+            <div class="chat-message assistant">
+              <div class="message-avatar">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div class="message-content">
+                <p>Hello! I am your <strong class="highlight-orange">Catalyst Business Intelligence Assistant</strong>.</p>
+                <p>I can help you with general analytics strategies, such as how to prepare a perfect Power BI dashboard, or answer questions directly based on your uploaded dataset schema once it's ingested. How can I assist you today?</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Chat Input Bar -->
+          <div class="chat-input-bar">
+            <button id="chat-attach-btn" class="icon-btn-attach" title="Attach Dataset">
+              <i class="fa-solid fa-paperclip"></i>
+            </button>
+            <input type="file" id="chat-file-input" accept=".csv,.xlsx,.xls" multiple hidden>
+            <textarea id="chat-input" class="chat-input" placeholder="Ask Catalyst AI anything... (e.g., How to build a Power BI dashboard)" rows="1"></textarea>
+            <button id="chat-send" class="btn-send">
+              SEND <i class="fa-solid fa-bolt"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Viewport (Hidden by Default) -->
+        <div id="report-viewport" class="viewport-container report-container hidden">
+          <!-- Report Toolbar Controls -->
+          <div class="report-toolbar">
+            <div class="report-navigation">
+              <button id="report-prev-btn" class="btn-nav"><i class="fa-solid fa-arrow-left"></i> Back</button>
+              <span id="report-page-indicator" class="page-indicator">Page 1 of 6</span>
+              <button id="report-next-btn" class="btn-nav">Next <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="report-actions">
+              <button id="report-copy-btn" class="btn-action-small copy-btn">
+                <i class="fa-solid fa-clipboard"></i> Copy Page to Clipboard
+              </button>
+              <button id="report-pdf-btn" class="btn-action-small pdf-btn">
+                <i class="fa-solid fa-file-pdf"></i> Export Premium PDF
+              </button>
+            </div>
+          </div>
+          
+          <!-- Report Output Content -->
+          <div class="report-output-area">
+            <!-- Dashboard Header (KPIs) -->
+            <div id="dashboard-header" class="dashboard-header hidden">
+              <div class="dashboard-meta">
+                <h2 id="dash-filename">Filename.csv</h2>
+                <span class="meta-badge" id="dash-domain-badge">General Operations</span>
+                <span class="meta-badge" id="dash-author-badge" style="border-color:#ff4e20; color:#ff9100;"><i class="fa-solid fa-user-check"></i> Analyst: Guest</span>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <i class="fa-solid fa-heart-pulse kpi-icon"></i>
+                  <div class="kpi-info">
+                    <span class="kpi-title">Data Health</span>
+                    <span class="kpi-value" id="kpi-health">--/100</span>
+                  </div>
+                </div>
+                <div class="kpi-card">
+                  <i class="fa-solid fa-database kpi-icon"></i>
+                  <div class="kpi-info">
+                    <span class="kpi-title">Total Records</span>
+                    <span class="kpi-value" id="kpi-rows">--</span>
+                  </div>
+                </div>
+                <div class="kpi-card">
+                  <i class="fa-solid fa-table-columns kpi-icon"></i>
+                  <div class="kpi-info">
+                    <span class="kpi-title">Dimensions</span>
+                    <span class="kpi-value" id="kpi-cols">-- Columns</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dashboard Sections Navigation -->
+            <div id="dashboard-tabs" class="dashboard-tabs hidden">
+              <button class="dash-tab-btn active" data-dash-tab="1">
+                <i class="fa-solid fa-crosshairs"></i> Executive Briefing
+              </button>
+              <button class="dash-tab-btn" data-dash-tab="2">
+                <i class="fa-solid fa-shield-halved"></i> Data Health
+              </button>
+              <button class="dash-tab-btn" data-dash-tab="3">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Statistical Insights
+              </button>
+              <button class="dash-tab-btn" data-dash-tab="4">
+                <i class="fa-solid fa-brain"></i> Predictive AI
+              </button>
+              <button class="dash-tab-btn" data-dash-tab="5">
+                <i class="fa-solid fa-compass"></i> Strategic Roadmap
+              </button>
+              <button class="dash-tab-btn" data-dash-tab="6">
+                <i class="fa-solid fa-desktop"></i> Report Spec
+              </button>
+            </div>
+
+            <!-- Main Dashboard Panel -->
+            <div id="dashboard-tab-pane" class="dashboard-content">
+              <div class="loading-spinner-wrapper" style="padding: 40px 0;">
+                <p class="loading-status-text">No report compiled yet. Ingest a dataset and click 'Generate Business Report'.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ingestion Loading Viewport (Hidden by Default) -->
+        <div id="loading-viewport" class="viewport-container loading-container hidden">
+          <div class="loading-spinner-wrapper">
+            <div class="dual-ring-spinner"></div>
+            <p class="loading-status-text">EXECUTING HYBRID LOCAL MATHEMATICAL PROCESSING LAYERS...</p>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Footer Status Bar -->
+    <footer class="app-footer">
+      <div id="status-bar-left" class="status-left">
+        READY. STAGING AREA WAITING FOR DATASET...
+      </div>
+      <div class="status-right">
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Ingestion Recovery Modal -->
+  <div id="recovery-modal" class="modal-overlay hidden">
+    <div class="modal-card recovery-modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Ingestion Optimizer & Recovery</h3>
+        <button id="recovery-close-btn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="recovery-intro" class="recovery-text">
+          Your dataset contains <strong id="recovery-stat-cols">523 columns</strong> and <strong id="recovery-stat-rows">120,000 rows</strong>, which may exceed system soft limits or degrade analysis performance.
+        </p>
+        
+        <!-- Fix Summary Details -->
+        <div id="recovery-issues-list" class="recovery-issues-list">
+          <!-- Detected issues filled dynamically -->
+        </div>
+
+        <!-- Quick Recovery Actions -->
+        <div class="recovery-quick-actions">
+          <button id="action-optimize-auto" class="btn-recovery-primary">
+            <i class="fa-solid fa-magic"></i> Optimize Automatically (Recommended)
+            <span class="btn-subtext">Drops empty/duplicate/low-info columns and samples rows to 50k</span>
+          </button>
+          
+          <div class="recovery-sub-actions">
+            <button id="action-select-columns" class="btn-recovery-secondary">
+              <i class="fa-solid fa-list-check"></i> Choose Columns
+            </button>
+            <button id="action-preview-data" class="btn-recovery-secondary">
+              <i class="fa-solid fa-table"></i> Preview Dataset
+            </button>
+          </div>
+        </div>
+
+        <!-- Column Checklist Panel (Hidden by default) -->
+        <div id="column-selector-panel" class="column-selector-panel hidden">
+          <div class="panel-section-title">
+            <span>Select Columns to Load</span>
+            <span id="column-selection-counter" class="selection-counter">0 selected</span>
+          </div>
+          <div class="column-selector-controls">
+            <input type="text" id="column-search-input" placeholder="Search columns..." class="column-search-input">
+            <div class="selector-toggle-links">
+              <span id="col-select-all" class="link-action">Select All</span> | 
+              <span id="col-select-none" class="link-action">Clear All</span>
+            </div>
+          </div>
+          <div id="columns-checkbox-list" class="columns-checkbox-list">
+            <!-- Checkbox items filled dynamically -->
+          </div>
+        </div>
+
+        <!-- Preview Panel (Hidden by default) -->
+        <div id="dataset-preview-panel" class="dataset-preview-panel hidden">
+          <div class="panel-section-title">Dataset Preview (First 5 Rows)</div>
+          <div class="preview-table-container">
+            <table id="preview-table" class="preview-table">
+              <!-- Preview table filled dynamically -->
+            </table>
+          </div>
+        </div>
+
+        <p class="modal-note">
+          Optimization is run client-side inside the browser. Only the cleaned, formatted subset will be uploaded.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="action-cancel-upload" class="btn-recovery-text">Cancel Upload</button>
+        <button id="action-continue-raw" class="btn-recovery-tertiary">Continue Raw Truncate</button>
+        <button id="action-apply-custom-opt" class="btn-recovery-primary-small hidden">Apply Selection & Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Error Dialog -->
+  <div id="error-modal" class="modal-overlay hidden">
+    <div class="modal-card error-modal-card">
+      <div class="modal-header error-header">
+        <h3><i class="fa-solid fa-circle-xmark"></i> Ingestion Failure</h3>
+        <button id="error-close-btn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="error-detail-section">
+          <h4 class="error-section-heading">What Happened</h4>
+          <p id="error-what-happened" class="error-section-text">The spreadsheet could not be opened.</p>
+        </div>
+        
+        <div class="error-detail-section">
+          <h4 class="error-section-heading">Why It Happened</h4>
+          <p id="error-why-happened" class="error-section-text">The workbook might be password-protected or has corruption in its XML package structures.</p>
+        </div>
+
+        <div class="error-detail-section">
+          <h4 class="error-section-heading">System Recovery Attempted</h4>
+          <p id="error-recovery-attempted" class="error-section-text">Attempted to skip corrupted row indices and read via alternative encoding formats.</p>
+        </div>
+
+        <div class="error-detail-section">
+          <h4 class="error-section-heading">Recommended Actions</h4>
+          <ul id="error-recommended-actions" class="error-actions-list">
+            <!-- Recommended bullets filled dynamically -->
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="error-btn-dismiss" class="btn-recovery-secondary">Dismiss</button>
+        <button id="error-btn-retry" class="btn-recovery-primary-small hidden">Retry Upload</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SheetJS: Client-side Excel/CSV parser for large file sampling -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js for Interactive Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- JavaScript Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

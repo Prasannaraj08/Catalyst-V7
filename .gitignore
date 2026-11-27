@@ -1,0 +1,9 @@
+.vercel
+__pycache__/
+*.pyc
+*.pyo
+uploads/
+node_modules/
+database.db
+*.bak
+dist/
