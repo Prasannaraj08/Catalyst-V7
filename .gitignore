@@ -7,3 +7,9 @@ node_modules/
 database.db
 *.bak
 dist/
+
+*.bak
+*.backup
+.env
+.env.local
+
